@@ -69,7 +69,8 @@ const createQueries = (
   sort: string,
   limit?: number,
 ) => {
-  const queries = [
+   const queries = [
+    Query.select(["*", "owner.*"]),
     Query.or([
       Query.equal("owner", [currentUser.$id]),
       Query.contains("users", [currentUser.email]),
