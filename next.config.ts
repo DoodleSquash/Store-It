@@ -20,7 +20,7 @@ const nextConfig: any = {
       },
       {
         protocol: "https",
-        hostname: "cloud.appwrite.io",
+        hostname: "fra.cloud.appwrite.io",
       },
     ],
   },
