@@ -120,6 +120,28 @@ export const getFiles = async ({
   }
 };
 
+// The admin client skips Appwrite permissions, so check ownership here
+const getOwnedFile = async (fileId: string) => {
+  const { databases } = await createAdminClient();
+  const currentUser = await getCurrentUser();
+  if (!currentUser) throw new Error("User is not authenticated");
+
+  const file = await databases.getDocument(
+    appwriteConfig.databaseId,
+    appwriteConfig.filesCollectionId,
+    fileId,
+    [Query.select(["*", "owner.*"])],
+  );
+
+  const ownerId = typeof file.owner === "string" ? file.owner : file.owner?.$id;
+  if (ownerId !== currentUser.$id) {
+    throw new Error("You do not have permission to change this file");
+  }
+
+  return file;
+};
+
+
 export const renameFile = async ({
   fileId,
   name,
@@ -129,6 +151,7 @@ export const renameFile = async ({
   const { databases } = await createAdminClient();
 
   try {
+    await getOwnedFile(fileId);
     const newName = `${name}.${extension}`;
     const updatedFile = await databases.updateDocument(
       appwriteConfig.databaseId,
@@ -154,6 +177,7 @@ export const updateFileUsers = async ({
   const { databases } = await createAdminClient();
 
   try {
+    await getOwnedFile(fileId);
     const updatedFile = await databases.updateDocument(
       appwriteConfig.databaseId,
       appwriteConfig.filesCollectionId,
@@ -172,12 +196,13 @@ export const updateFileUsers = async ({
 
 export const deleteFile = async ({
   fileId,
-  bucketFileId,
   path,
 }: DeleteFileProps) => {
   const { databases, storage } = await createAdminClient();
 
   try {
+    // Use the stored bucket ID, not one sent by the browser
+    const { bucketFileId } = await getOwnedFile(fileId);
     const deletedFile = await databases.deleteDocument(
       appwriteConfig.databaseId,
       appwriteConfig.filesCollectionId,
