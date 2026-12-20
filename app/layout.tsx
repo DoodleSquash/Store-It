@@ -13,8 +13,8 @@ const siteUrl = "https://store-it-aditya.vercel.app";
 const title = "StoreIt - Secure Cloud Storage & File Management";
 const description =
   "Upload, organize, and share documents, images, and media effortlessly with passwordless OTP login and real-time storage analytics.";
-const imageUrl = "/assets/screenshots/home.png";
-const imageAlt = "StoreIt cloud storage dashboard showing file categories and storage analytics";
+const imageUrl = "/assets/screenshots/signup.png";
+const imageAlt = "StoreIt cloud storage sign-up and authentication interface";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
